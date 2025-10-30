@@ -1,0 +1,79 @@
+/* src/components/UserFavorites.css с поддержкой темной темы */
+.user-favorites {
+  padding: 20px 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.user-favorites-header {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.user-favorites-header h3 {
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+}
+
+.user-favorites-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.user-favorites-loading,
+.user-favorites-error,
+.no-favorites {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.user-favorites-error h3 {
+  color: var(--danger);
+  margin-bottom: 10px;
+}
+
+.retry-btn {
+  background: var(--accent-primary);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 15px;
+  transition: background 0.3s ease;
+}
+
+.retry-btn:hover {
+  background: var(--accent-secondary);
+}
+
+.no-favorites-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  opacity: 0.5;
+  color: var(--text-muted);
+}
+
+.no-favorites h4 {
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.no-favorites p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.favorites-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .user-favorites {
+    padding: 15px 0;
+  }
+}

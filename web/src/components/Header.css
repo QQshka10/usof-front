@@ -1,0 +1,407 @@
+/* Header.css с поддержкой темной темы */
+
+.header {
+  background: var(--bg-primary);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Левая часть - логотип */
+.header-left .logo {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: var(--accent-primary);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.header-left .logo:hover {
+  color: var(--accent-secondary);
+}
+
+/* Центральная часть - поиск */
+.header-center {
+  flex: 1;
+  max-width: 500px;
+  margin: 0 2rem;
+}
+
+.search-form {
+  display: flex;
+  background: var(--bg-secondary);
+  border-radius: 25px;
+  overflow: hidden;
+  border: 2px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.search-form:focus-within {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  outline: none;
+  color: var(--text-primary);
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-button {
+  background: var(--accent-primary);
+  border: none;
+  padding: 0.75rem 1.5rem;
+  color: white;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.search-button:hover {
+  background: var(--accent-secondary);
+}
+
+/* Правая часть - пользователь */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Toggle темы */
+.theme-toggle {
+  margin-right: 0.5rem;
+}
+
+.theme-toggle-btn {
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1.2rem;
+}
+
+.theme-toggle-btn:hover {
+  transform: scale(1.1);
+  border-color: var(--accent-primary);
+  background: var(--bg-tertiary);
+}
+
+/* Ссылки аутентификации */
+.auth-links {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.auth-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  background: var(--bg-secondary);
+}
+
+.auth-link:hover {
+  background: var(--bg-tertiary);
+  color: var(--accent-primary);
+}
+
+.auth-link.register-link {
+  background: var(--accent-primary);
+  color: white;
+}
+
+.auth-link.register-link:hover {
+  background: var(--accent-secondary);
+  color: white;
+}
+
+/* Меню пользователя */
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-right: 0.5rem;
+}
+
+.user-role {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+.user-login {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.avatar-button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+
+.avatar-button:hover {
+  transform: scale(1.1);
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border-color);
+}
+
+.logout-button {
+  background: var(--danger);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.logout-button:hover {
+  background: #c82333;
+}
+
+/* Menu Bar */
+.menu-bar {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.menu-container {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  padding: 0.75rem 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.menu-link {
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  position: relative;
+}
+
+.menu-link:hover {
+  color: var(--accent-primary);
+  background: var(--bg-primary);
+}
+
+.menu-link.active {
+  color: var(--accent-primary);
+  background: var(--bg-primary);
+  font-weight: 600;
+}
+
+.menu-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+}
+
+.admin-link {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.admin-link:hover {
+  color: var(--danger);
+  background: rgba(220, 53, 69, 0.1);
+}
+
+/* Mobile Menu */
+.mobile-menu {
+  display: none;
+  position: relative;
+}
+
+.mobile-menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  color: var(--text-secondary);
+  transition: color 0.3s ease;
+}
+
+.mobile-menu-toggle:hover {
+  color: var(--accent-primary);
+}
+
+.mobile-menu-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  min-width: 200px;
+  z-index: 1001;
+  padding: 0.5rem 0;
+}
+
+.mobile-menu-link {
+  display: block;
+  padding: 0.75rem 1.5rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.mobile-menu-link:last-child {
+  border-bottom: none;
+}
+
+.mobile-menu-link:hover {
+  background: var(--bg-secondary);
+  color: var(--accent-primary);
+}
+
+.user-avatar-orange {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ff6b35;
+  color: white;
+  font-weight: bold;
+  font-size: 1.1rem;
+  border: 2px solid var(--border-color);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .menu-container {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
+  .mobile-menu-toggle {
+    display: block;
+  }
+
+  .mobile-menu-dropdown {
+    display: block;
+  }
+
+  .header-container {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .header-center {
+    margin: 0;
+    max-width: 100%;
+    width: 100%;
+    order: 3;
+  }
+
+  .user-info {
+    display: none;
+  }
+
+  .theme-toggle {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-links {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .user-menu {
+    gap: 0.5rem;
+  }
+
+  .menu-bar {
+    padding: 0.5rem 1rem;
+  }
+
+  .theme-toggle-btn {
+    width: 35px;
+    height: 35px;
+    font-size: 1rem;
+  }
+}
+
+/* Анимация для мобильного меню */
+.mobile-menu-dropdown {
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

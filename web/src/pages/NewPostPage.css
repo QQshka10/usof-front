@@ -1,0 +1,65 @@
+/* NewPostPage.css с поддержкой темной темы */
+.new-post-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: calc(100vh - 80px);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.new-post-container {
+  background: var(--bg-primary);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 32px;
+  margin-top: 20px;
+  border: 1px solid var(--border-color);
+}
+
+.new-post-container h1 {
+  margin-bottom: 32px;
+  color: var(--text-primary);
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--success) 0%, #20c997 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .new-post-page {
+    padding: 16px;
+  }
+  
+  .new-post-container {
+    padding: 24px;
+    border-radius: 12px;
+    margin-top: 16px;
+  }
+  
+  .new-post-container h1 {
+    font-size: 1.75rem;
+    margin-bottom: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .new-post-page {
+    padding: 12px;
+  }
+  
+  .new-post-container {
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 12px;
+  }
+  
+  .new-post-container h1 {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+  }
+}

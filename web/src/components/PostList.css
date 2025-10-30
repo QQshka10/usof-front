@@ -1,0 +1,17 @@
+/* PostList.css с поддержкой темной темы */
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.no-posts {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text-muted);
+}
+
+.no-posts h3 {
+  margin-bottom: 1rem;
+  color: var(--text-secondary);
+}
