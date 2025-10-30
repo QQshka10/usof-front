@@ -1,0 +1,162 @@
+<!-- posts.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Posts - Admin Panel</title>
+  <link rel="stylesheet" href="/admin/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="sidebar">
+      <h2>USOF Admin</h2>
+      <ul>
+        <li><a href="/admin/users">Users</a></li>
+        <li><a href="/admin/posts">Posts</a></li>
+        <li><a href="/admin/categories">Categories</a></li>
+        <li><a href="/admin/comments">Comments</a></li>
+        <li><a href="/admin/reports">Reports</a></li>
+        <li><a href="/admin/tutorials">Tutorials</a></li>
+        <li><a href="/admin/likes">Likes</a></li>
+
+      </ul>
+    </nav>
+    <main class="content">
+      <h1>Posts Management</h1>
+      <button class="btn-add" onclick="showAddModal()">Add Post</button>
+      
+      <table id="postsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Status</th>
+            <th>Locked</th>
+            <th>Comments</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="addModal" class="modal">
+        <div class="modal-content">
+          <h2>Add Post</h2>
+          <input type="text" id="addTitle" placeholder="Title" required>
+          <textarea id="addContent" placeholder="Content" rows="5"></textarea>
+          <select id="addStatus">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <div>
+            <button class="btn-add" onclick="addPost()">Save</button>
+            <button onclick="hideModal('addModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="editModal" class="modal">
+        <div class="modal-content">
+          <h2>Edit Post</h2>
+          <input type="hidden" id="editId">
+          <input type="text" id="editTitle" placeholder="Title">
+          <textarea id="editContent" placeholder="Content" rows="5"></textarea>
+          <select id="editStatus">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <label>
+            <input type="checkbox" id="editLocked"> Locked
+          </label>
+          <div>
+            <button class="btn-edit" onclick="updatePost()">Update</button>
+            <button onclick="hideModal('editModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    async function loadPosts() {
+      const posts = await fetch('/admin/api/posts').then(r => r.json());
+      const tbody = document.querySelector('#postsTable tbody');
+      tbody.innerHTML = posts.map(p => `
+        <tr>
+          <td>${p.id}</td>
+          <td>${p.title}</td>
+          <td>${p.author_name || '-'}</td>
+          <td>${p.status}</td>
+          <td>${p.locked ? 'Yes' : 'No'}</td>
+          <td>${p.comments_count}</td>
+          <td>${new Date(p.created_at).toLocaleDateString()}</td>
+          <td>
+            <button class="btn-edit" onclick="showEditModal(${p.id})">Edit</button>
+            <button class="btn-delete" onclick="deletePost(${p.id})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showAddModal() {
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    async function showEditModal(id) {
+      const post = await fetch(`/admin/api/posts/${id}`).then(r => r.json());
+      document.getElementById('editId').value = post.id;
+      document.getElementById('editTitle').value = post.title;
+      document.getElementById('editContent').value = post.content;
+      document.getElementById('editStatus').value = post.status;
+      document.getElementById('editLocked').checked = post.locked;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function hideModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    async function addPost() {
+      const data = {
+        title: document.getElementById('addTitle').value,
+        content: document.getElementById('addContent').value,
+        status: document.getElementById('addStatus').value,
+      };
+      await fetch('/admin/api/posts', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('addModal');
+      loadPosts();
+    }
+
+    async function updatePost() {
+      const id = document.getElementById('editId').value;
+      const data = {
+        title: document.getElementById('editTitle').value,
+        content: document.getElementById('editContent').value,
+        status: document.getElementById('editStatus').value,
+        locked: document.getElementById('editLocked').checked ? 1 : 0,
+      };
+      await fetch(`/admin/api/posts/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('editModal');
+      loadPosts();
+    }
+
+    async function deletePost(id) {
+      if (!confirm('Delete this post?')) return;
+      await fetch(`/admin/api/posts/${id}`, {method: 'DELETE'});
+      loadPosts();
+    }
+
+    loadPosts();
+  </script>
+</body>
+</html>

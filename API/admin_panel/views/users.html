@@ -1,0 +1,175 @@
+<!-- users.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Users - Admin Panel</title>
+  <link rel="stylesheet" href="/admin/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="sidebar">
+      <h2>USOF Admin</h2>
+      <ul>
+        <li><a href="/admin/users">Users</a></li>
+        <li><a href="/admin/posts">Posts</a></li>
+        <li><a href="/admin/categories">Categories</a></li>
+        <li><a href="/admin/comments">Comments</a></li>
+        <li><a href="/admin/reports">Reports</a></li>
+        <li><a href="/admin/tutorials">Tutorials</a></li>
+        <li><a href="/admin/likes">Likes</a></li>
+      </ul>
+    </nav>
+    <main class="content">
+      <h1>Users Management</h1>
+      <button class="btn-add" onclick="showAddModal()">Add User</button>
+      
+      <table id="usersTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Login</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Rating</th>
+            <th>Confirmed</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <!-- Add Modal -->
+      <div id="addModal" class="modal">
+        <div class="modal-content">
+          <h2>Add User</h2>
+          <input type="text" id="addLogin" placeholder="Login" required>
+          <input type="password" id="addPassword" placeholder="Password" required>
+          <input type="text" id="addFullName" placeholder="Full Name">
+          <input type="email" id="addEmail" placeholder="Email" required>
+          <select id="addRole">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+          <div>
+            <button class="btn-add" onclick="addUser()">Save</button>
+            <button onclick="hideModal('addModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Modal -->
+      <div id="editModal" class="modal">
+        <div class="modal-content">
+          <h2>Edit User</h2>
+          <input type="hidden" id="editId">
+          <input type="text" id="editLogin" placeholder="Login">
+          <input type="text" id="editFullName" placeholder="Full Name">
+          <input type="email" id="editEmail" placeholder="Email">
+          <select id="editRole">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+          <input type="number" id="editRating" placeholder="Rating">
+          <label>
+            <input type="checkbox" id="editConfirmed"> Email Confirmed
+          </label>
+          <div>
+            <button class="btn-edit" onclick="updateUser()">Update</button>
+            <button onclick="hideModal('editModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    async function loadUsers() {
+      const users = await fetch('/admin/api/users').then(r => r.json());
+      const tbody = document.querySelector('#usersTable tbody');
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td>${u.id}</td>
+          <td>${u.login}</td>
+          <td>${u.full_name || '-'}</td>
+          <td>${u.email || '-'}</td>
+          <td>${u.role}</td>
+          <td>${u.rating}</td>
+          <td>${u.email_confirmed ? 'Yes' : 'No'}</td>
+          <td>${new Date(u.created_at).toLocaleDateString()}</td>
+          <td>
+            <button class="btn-edit" onclick="showEditModal(${u.id})">Edit</button>
+            <button class="btn-delete" onclick="deleteUser(${u.id})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showAddModal() {
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    async function showEditModal(id) {
+      const user = await fetch(`/admin/api/users/${id}`).then(r => r.json());
+      document.getElementById('editId').value = user.id;
+      document.getElementById('editLogin').value = user.login;
+      document.getElementById('editFullName').value = user.full_name || '';
+      document.getElementById('editEmail').value = user.email || '';
+      document.getElementById('editRole').value = user.role;
+      document.getElementById('editRating').value = user.rating;
+      document.getElementById('editConfirmed').checked = user.email_confirmed;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function hideModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    async function addUser() {
+      const data = {
+        login: document.getElementById('addLogin').value,
+        password: document.getElementById('addPassword').value,
+        full_name: document.getElementById('addFullName').value,
+        email: document.getElementById('addEmail').value,
+        role: document.getElementById('addRole').value,
+      };
+      await fetch('/admin/api/users', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('addModal');
+      loadUsers();
+    }
+
+    async function updateUser() {
+      const id = document.getElementById('editId').value;
+      const data = {
+        login: document.getElementById('editLogin').value,
+        full_name: document.getElementById('editFullName').value,
+        email: document.getElementById('editEmail').value,
+        role: document.getElementById('editRole').value,
+        rating: document.getElementById('editRating').value,
+        email_confirmed: document.getElementById('editConfirmed').checked ? 1 : 0,
+      };
+      await fetch(`/admin/api/users/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('editModal');
+      loadUsers();
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Delete this user?')) return;
+      await fetch(`/admin/api/users/${id}`, {method: 'DELETE'});
+      loadUsers();
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

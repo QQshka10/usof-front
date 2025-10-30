@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Likes - Admin Panel</title>
+  <link rel="stylesheet" href="/admin/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="sidebar">
+      <h2>USOF Admin</h2>
+      <ul>
+        <li><a href="/admin/users">Users</a></li>
+        <li><a href="/admin/posts">Posts</a></li>
+        <li><a href="/admin/categories">Categories</a></li>
+        <li><a href="/admin/comments">Comments</a></li>
+        <li><a href="/admin/reports">Reports</a></li>
+        <li><a href="/admin/tutorials">Tutorials</a></li>
+        <li><a href="/admin/likes">Likes</a></li>
+
+      </ul>
+    </nav>
+    <main class="content">
+      <h1>Likes Management</h1>
+      <button class="btn-add" onclick="showAddModal()">Add Like</button>
+      
+      <table id="likesTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Author</th>
+            <th>Target Type</th>
+            <th>Target</th>
+            <th>Type</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="addModal" class="modal">
+        <div class="modal-content">
+          <h2>Add Like</h2>
+          <select id="addTargetType" onchange="toggleTargetFields()" required>
+            <option value="">Select Target Type</option>
+            <option value="post">Post</option>
+            <option value="comment">Comment</option>
+          </select>
+          <input type="number" id="addPostId" placeholder="Post ID" style="display:none;">
+          <input type="number" id="addCommentId" placeholder="Comment ID" style="display:none;">
+          <select id="addType" required>
+            <option value="like">Like</option>
+            <option value="dislike">Dislike</option>
+          </select>
+          <div>
+            <button class="btn-add" onclick="addLike()">Save</button>
+            <button onclick="hideModal('addModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="editModal" class="modal">
+        <div class="modal-content">
+          <h2>Edit Like</h2>
+          <input type="hidden" id="editId">
+          <select id="editType">
+            <option value="like">Like</option>
+            <option value="dislike">Dislike</option>
+          </select>
+          <div>
+            <button class="btn-edit" onclick="updateLike()">Update</button>
+            <button onclick="hideModal('editModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTargetFields() {
+      const targetType = document.getElementById('addTargetType').value;
+      document.getElementById('addPostId').style.display = targetType === 'post' ? 'block' : 'none';
+      document.getElementById('addCommentId').style.display = targetType === 'comment' ? 'block' : 'none';
+    }
+
+    async function loadLikes() {
+      const likes = await fetch('/admin/api/likes').then(r => r.json());
+      const tbody = document.querySelector('#likesTable tbody');
+      tbody.innerHTML = likes.map(l => `
+        <tr>
+          <td>${l.id}</td>
+          <td>${l.author_name || '-'}</td>
+          <td>${l.target_type || '-'}</td>
+          <td>${l.target_content || 'ID: ' + (l.post_id || l.comment_id)}</td>
+          <td>${l.type}</td>
+          <td>${new Date(l.created_at).toLocaleDateString()}</td>
+          <td>
+            <button class="btn-edit" onclick="showEditModal(${l.id})">Edit</button>
+            <button class="btn-delete" onclick="deleteLike(${l.id})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showAddModal() {
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    async function showEditModal(id) {
+      const like = await fetch(`/admin/api/likes/${id}`).then(r => r.json());
+      document.getElementById('editId').value = like.id;
+      document.getElementById('editType').value = like.type;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function hideModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    async function addLike() {
+      const targetType = document.getElementById('addTargetType').value;
+      const data = {
+        post_id: targetType === 'post' ? document.getElementById('addPostId').value : null,
+        comment_id: targetType === 'comment' ? document.getElementById('addCommentId').value : null,
+        type: document.getElementById('addType').value,
+      };
+      await fetch('/admin/api/likes', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('addModal');
+      loadLikes();
+    }
+
+    async function updateLike() {
+      const id = document.getElementById('editId').value;
+      const data = {
+        type: document.getElementById('editType').value,
+      };
+      await fetch(`/admin/api/likes/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('editModal');
+      loadLikes();
+    }
+
+    async function deleteLike(id) {
+      if (!confirm('Delete this like?')) return;
+      await fetch(`/admin/api/likes/${id}`, {method: 'DELETE'});
+      loadLikes();
+    }
+
+    loadLikes();
+  </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Tutorials - Admin Panel</title>
+  <link rel="stylesheet" href="/admin/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="sidebar">
+      <h2>USOF Admin</h2>
+      <ul>
+        <li><a href="/admin/users">Users</a></li>
+        <li><a href="/admin/posts">Posts</a></li>
+        <li><a href="/admin/categories">Categories</a></li>
+        <li><a href="/admin/comments">Comments</a></li>
+        <li><a href="/admin/reports">Reports</a></li>
+        <li><a href="/admin/tutorials">Tutorials</a></li>
+        <li><a href="/admin/likes">Likes</a></li>
+      </ul>
+    </nav>
+    <main class="content">
+      <h1>Tutorials Management</h1>
+      <button class="btn-add" onclick="showAddModal()">Add Tutorial</button>
+      
+      <table id="tutorialsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>URL</th>
+            <th>Description</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="addModal" class="modal">
+        <div class="modal-content">
+          <h2>Add Tutorial</h2>
+          <input type="text" id="addTitle" placeholder="Title" required>
+          <input type="url" id="addUrl" placeholder="URL" required>
+          <textarea id="addDescription" placeholder="Description" rows="3"></textarea>
+          <div>
+            <button class="btn-add" onclick="addTutorial()">Save</button>
+            <button onclick="hideModal('addModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="editModal" class="modal">
+        <div class="modal-content">
+          <h2>Edit Tutorial</h2>
+          <input type="hidden" id="editId">
+          <input type="text" id="editTitle" placeholder="Title">
+          <input type="url" id="editUrl" placeholder="URL">
+          <textarea id="editDescription" placeholder="Description" rows="3"></textarea>
+          <div>
+            <button class="btn-edit" onclick="updateTutorial()">Update</button>
+            <button onclick="hideModal('editModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    async function loadTutorials() {
+      const tutorials = await fetch('/admin/api/tutorials').then(r => r.json());
+      const tbody = document.querySelector('#tutorialsTable tbody');
+      tbody.innerHTML = tutorials.map(t => `
+        <tr>
+          <td>${t.id}</td>
+          <td>${t.title}</td>
+          <td><a href="${t.url}" target="_blank">${t.url.substring(0, 40)}...</a></td>
+          <td>${t.description ? t.description.substring(0, 50) + '...' : '-'}</td>
+          <td>${new Date(t.created_at).toLocaleDateString()}</td>
+          <td>
+            <button class="btn-edit" onclick="showEditModal(${t.id})">Edit</button>
+            <button class="btn-delete" onclick="deleteTutorial(${t.id})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showAddModal() {
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    async function showEditModal(id) {
+      const tutorial = await fetch(`/admin/api/tutorials/${id}`).then(r => r.json());
+      document.getElementById('editId').value = tutorial.id;
+      document.getElementById('editTitle').value = tutorial.title;
+      document.getElementById('editUrl').value = tutorial.url;
+      document.getElementById('editDescription').value = tutorial.description || '';
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function hideModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    async function addTutorial() {
+      const data = {
+        title: document.getElementById('addTitle').value,
+        url: document.getElementById('addUrl').value,
+        description: document.getElementById('addDescription').value,
+      };
+      await fetch('/admin/api/tutorials', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('addModal');
+      loadTutorials();
+    }
+
+    async function updateTutorial() {
+      const id = document.getElementById('editId').value;
+      const data = {
+        title: document.getElementById('editTitle').value,
+        url: document.getElementById('editUrl').value,
+        description: document.getElementById('editDescription').value,
+      };
+      await fetch(`/admin/api/tutorials/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('editModal');
+      loadTutorials();
+    }
+
+    async function deleteTutorial(id) {
+      if (!confirm('Delete this tutorial?')) return;
+      await fetch(`/admin/api/tutorials/${id}`, {method: 'DELETE'});
+      loadTutorials();
+    }
+
+    loadTutorials();
+  </script>
+</body>
+</html>

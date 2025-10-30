@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Comments - Admin Panel</title>
+  <link rel="stylesheet" href="/admin/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="sidebar">
+      <h2>USOF Admin</h2>
+      <ul>
+        <li><a href="/admin/users">Users</a></li>
+        <li><a href="/admin/posts">Posts</a></li>
+        <li><a href="/admin/categories">Categories</a></li>
+        <li><a href="/admin/comments">Comments</a></li>
+        <li><a href="/admin/reports">Reports</a></li>
+        <li><a href="/admin/tutorials">Tutorials</a></li>
+        <li><a href="/admin/likes">Likes</a></li>
+      </ul>
+    </nav>
+    <main class="content">
+      <h1>Comments Management</h1>
+      <button class="btn-add" onclick="showAddModal()">Add Comment</button>
+      
+      <table id="commentsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Post</th>
+            <th>Author</th>
+            <th>Content</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="addModal" class="modal">
+        <div class="modal-content">
+          <h2>Add Comment</h2>
+          <input type="number" id="addPostId" placeholder="Post ID" required>
+          <textarea id="addContent" placeholder="Content" rows="5" required></textarea>
+          <select id="addStatus">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <div>
+            <button class="btn-add" onclick="addComment()">Save</button>
+            <button onclick="hideModal('addModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="editModal" class="modal">
+        <div class="modal-content">
+          <h2>Edit Comment</h2>
+          <input type="hidden" id="editId">
+          <textarea id="editContent" placeholder="Content" rows="5"></textarea>
+          <select id="editStatus">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <div>
+            <button class="btn-edit" onclick="updateComment()">Update</button>
+            <button onclick="hideModal('editModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    async function loadComments() {
+      const comments = await fetch('/admin/api/comments').then(r => r.json());
+      const tbody = document.querySelector('#commentsTable tbody');
+      tbody.innerHTML = comments.map(c => `
+        <tr>
+          <td>${c.id}</td>
+          <td>${c.post_title || 'Post #' + c.post_id}</td>
+          <td>${c.author_name || '-'}</td>
+          <td>${c.content.substring(0, 50)}...</td>
+          <td>${c.status}</td>
+          <td>${new Date(c.created_at).toLocaleDateString()}</td>
+          <td>
+            <button class="btn-edit" onclick="showEditModal(${c.id})">Edit</button>
+            <button class="btn-delete" onclick="deleteComment(${c.id})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showAddModal() {
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    async function showEditModal(id) {
+      const comment = await fetch(`/admin/api/comments/${id}`).then(r => r.json());
+      document.getElementById('editId').value = comment.id;
+      document.getElementById('editContent').value = comment.content;
+      document.getElementById('editStatus').value = comment.status;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function hideModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    async function addComment() {
+      const data = {
+        post_id: document.getElementById('addPostId').value,
+        content: document.getElementById('addContent').value,
+        status: document.getElementById('addStatus').value,
+      };
+      await fetch('/admin/api/comments', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('addModal');
+      loadComments();
+    }
+
+    async function updateComment() {
+      const id = document.getElementById('editId').value;
+      const data = {
+        content: document.getElementById('editContent').value,
+        status: document.getElementById('editStatus').value,
+      };
+      await fetch(`/admin/api/comments/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('editModal');
+      loadComments();
+    }
+
+    async function deleteComment(id) {
+      if (!confirm('Delete this comment?')) return;
+      await fetch(`/admin/api/comments/${id}`, {method: 'DELETE'});
+      loadComments();
+    }
+
+    loadComments();
+  </script>
+</body>
+</html>

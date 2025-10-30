@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Reports - Admin Panel</title>
+  <link rel="stylesheet" href="/admin/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="sidebar">
+      <h2>USOF Admin</h2>
+      <ul>
+        <li><a href="/admin/users">Users</a></li>
+        <li><a href="/admin/posts">Posts</a></li>
+        <li><a href="/admin/categories">Categories</a></li>
+        <li><a href="/admin/comments">Comments</a></li>
+        <li><a href="/admin/reports">Reports</a></li>
+        <li><a href="/admin/tutorials">Tutorials</a></li>
+        <li><a href="/admin/likes">Likes</a></li>
+      </ul>
+    </nav>
+    <main class="content">
+      <h1>Reports Management</h1>
+      <button class="btn-add" onclick="showAddModal()">Add Report</button>
+      
+      <table id="reportsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Reporter</th>
+            <th>Type</th>
+            <th>Target</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="addModal" class="modal">
+        <div class="modal-content">
+          <h2>Add Report</h2>
+          <select id="addTargetType" required>
+            <option value="">Select Type</option>
+            <option value="post">Post</option>
+            <option value="comment">Comment</option>
+          </select>
+          <input type="number" id="addTargetId" placeholder="Target ID" required>
+          <textarea id="addReason" placeholder="Reason" rows="3"></textarea>
+          <select id="addStatus">
+            <option value="pending">Pending</option>
+            <option value="reviewed">Reviewed</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <div>
+            <button class="btn-add" onclick="addReport()">Save</button>
+            <button onclick="hideModal('addModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="editModal" class="modal">
+        <div class="modal-content">
+          <h2>Edit Report</h2>
+          <input type="hidden" id="editId">
+          <textarea id="editReason" placeholder="Reason" rows="3"></textarea>
+          <select id="editStatus">
+            <option value="pending">Pending</option>
+            <option value="reviewed">Reviewed</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <div>
+            <button class="btn-edit" onclick="updateReport()">Update</button>
+            <button onclick="hideModal('editModal')">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    async function loadReports() {
+      const reports = await fetch('/admin/api/reports').then(r => r.json());
+      const tbody = document.querySelector('#reportsTable tbody');
+      tbody.innerHTML = reports.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td>${r.reporter_name || '-'}</td>
+          <td>${r.target_type}</td>
+          <td>${r.target_content}</td>
+          <td>${r.reason.substring(0, 40)}...</td>
+          <td>${r.status}</td>
+          <td>${new Date(r.created_at).toLocaleDateString()}</td>
+          <td>
+            <button class="btn-edit" onclick="showEditModal(${r.id})">Edit</button>
+            <button class="btn-delete" onclick="deleteReport(${r.id})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function showAddModal() {
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    async function showEditModal(id) {
+      const report = await fetch(`/admin/api/reports/${id}`).then(r => r.json());
+      document.getElementById('editId').value = report.id;
+      document.getElementById('editReason').value = report.reason;
+      document.getElementById('editStatus').value = report.status;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function hideModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    async function addReport() {
+      const data = {
+        target_type: document.getElementById('addTargetType').value,
+        target_id: document.getElementById('addTargetId').value,
+        reason: document.getElementById('addReason').value,
+        status: document.getElementById('addStatus').value,
+      };
+      await fetch('/admin/api/reports', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('addModal');
+      loadReports();
+    }
+
+    async function updateReport() {
+      const id = document.getElementById('editId').value;
+      const data = {
+        reason: document.getElementById('editReason').value,
+        status: document.getElementById('editStatus').value,
+      };
+      await fetch(`/admin/api/reports/${id}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      hideModal('editModal');
+      loadReports();
+    }
+
+    async function deleteReport(id) {
+      if (!confirm('Delete this report?')) return;
+      await fetch(`/admin/api/reports/${id}`, {method: 'DELETE'});
+      loadReports();
+    }
+
+    loadReports();
+  </script>
+</body>
+</html>
